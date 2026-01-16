@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lihat Data Siswa - Sistem Manajemen Perpustakaan</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f8fafc;
+            font-family: system-ui;
+        }
+
+        .user-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-tabs button {
+            border: none;
+            background: none;
+            padding: 10px 28px;
+            font-weight: 500;
+        }
+
+        .menu-tabs button:hover {
+            background: #e5e7eb;
+            border-radius: 50px;
+        }
+
+        .nav-tab-active {
+            background: #111827 !important;
+            color: white !important;
+            border-radius: 50px;
+        }
+
+        .search-card,
+        .list-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            padding: 24px;
+        }
+
+        .small-muted {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .table> :not(caption)>*>* {
+            padding-top: 18px;
+            padding-bottom: 18px;
+        }
+
+        .table td:last-child {
+            text-align: center;
+        }
+
+        .badge-aktif {
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+        }
+
+        .badge-nonaktif {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+        }
+
+        .password-cell {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 8px;
+            border-radius: 6px;
+            display: inline-block;
+            font-size: 13px;
+        }
+
+        .btn-copy {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: #f3f4f6;
+        }
+
+        .btn-show-pass {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-show-pass:hover {
+            background: #f3f4f6;
+        }
+
+        .modal-content {
+            border-radius: 14px;
+        }
+
+        .info-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box strong {
+            color: #92400e;
+        }
+
+        .copy-feedback {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .copy-feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar bg-white py-3 shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center gap-3">
+                <div
+                    style="width:40px;height:40px;background:#111827;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <div>
+                    <h5 class="m-0 fw-semibold">Sistem Manajemen Perpustakaan</h5>
+                    <small class="text-secondary">Panel Administrator</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-icon"><i class="bi bi-person"></i></div>
+                    <div class="d-flex flex-column lh-sm">
+                        <span class="fw-semibold" id="adminName">Kelompok 5</span>
+                        <span class="text-muted" id="adminRole" style="font-size: 12px;">Admin</span>
+                    </div>
+                </div>
+                <a href="../../index.html" class="text-decoration-none text-dark fw-semibold">
+                    <i class="bi bi-box-arrow-right"></i> Keluar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MENU TABS -->
+    <div class="container mt-4">
+        <div class="menu-tabs bg-white p-2 rounded-pill shadow-sm d-flex justify-content-around">
+            <a href="dashboardAdmin.html" style="text-decoration:none;color:black;">
+                <button>Dashboard</button></a>
+
+            <a href="kelolaBukuAdmin.html" style="text-decoration:none;color:black;">
+                <button>Kelola Buku</button></a>
+
+            <a href="kelolaSiswaAdmin.html" style="text-decoration:none;color:black;">
+                <button>Kelola Siswa</button></a>
+
+            <a href="kelolaPinjamAdmin.html" style="text-decoration:none;color:black;">
+                <button>Kelola Peminjaman</button></a>
+
+            <a href="lihatDataSiswa.html" style="text-decoration:none;color:white;">
+                <button class="nav-tab-active">Lihat Data Login Siswa</button></a>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="container mt-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold">Data Login Siswa</h4>
+                <p class="text-secondary">Daftar lengkap siswa dengan email dan password login mereka</p>
+            </div>
+
+            <button class="btn btn-dark px-4" onclick="downloadDataSiswa()">
+                <i class="bi bi-download"></i> Download Excel
+            </button>
+        </div>
+
+        <!-- INFO BOX -->
+        <div class="info-box">
+            <strong><i class="bi bi-info-circle"></i> Informasi Penting:</strong>
+            <p style="margin: 8px 0 0 0;">
+                Halaman ini menampilkan email dan password siswa. <strong>Jangan bagikan informasi ini kepada orang lain yang tidak berwenang!</strong>
+                Siswa dapat menggunakan email atau NIS untuk login.
+            </p>
+        </div>
+
+        <!-- SEARCH FILTER -->
+        <div class="search-card">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="search" class="form-control" id="searchInput"
+                            placeholder="Cari berdasarkan nama, NIS, atau email...">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option selected value="">Semua Status</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE SISWA -->
+        <div class="list-card mt-4">
+            <h6 class="fw-bold">Daftar Siswa (<span id="jumlahSiswa">0</span>)</h6>
+            <p class="small-muted">Klik pada kolom password untuk menampilkan/menyembunyikan password</p>
+
+            <div class="table-responsive mt-3">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>NIS</th>
+                            <th>Email</th>
+                            <th>Password</th>
+                            <th>Jurusan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabelSiswa">
+                        <!-- Data akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL SISWA -->
+    <div class="modal fade" id="modalDetailSiswa" tabindex="-1" aria-labelledby="modalDetailSiswaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="modalDetailSiswaLabel">Detail Siswa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Nama Lengkap</label>
+                            <p class="fw-semibold" id="detailNama">-</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">NIS</label>
+                            <p class="fw-semibold" id="detailNis">-</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Email</label>
+                            <p class="fw-semibold" id="detailEmail">-</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Password</label>
+                            <div class="d-flex gap-2">
+                                <span class="password-cell" id="detailPassword">-</span>
+                                <button class="btn-copy" onclick="copyToClipboard('detailPassword')">
+                                    <i class="bi bi-files"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Jurusan</label>
+                            <p class="fw-semibold" id="detailJurusan">-</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Tahun Masuk</label>
+                            <p class="fw-semibold" id="detailTahun">-</p>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Telepon</label>
+                            <p class="fw-semibold" id="detailTelepon">-</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small-muted">Status</label>
+                            <p id="detailStatus">-</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="small-muted">Alamat</label>
+                        <p class="fw-semibold" id="detailAlamat">-</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COPY FEEDBACK -->
+    <div class="copy-feedback" id="copyFeedback">
+        <i class="bi bi-check-circle"></i> Berhasil disalin!
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Load data siswa saat halaman dimuat
+        window.addEventListener('load', function() {
+            loadDataSiswa();
+            setupSearchFilter();
+        });
+
+        // Fungsi load data siswa
+        function loadDataSiswa() {
+            const siswaTersimpan = localStorage.getItem('daftarSiswa');
+            
+            if (!siswaTersimpan) {
+                document.getElementById('tabelSiswa').innerHTML = '<tr><td colspan="8" class="text-center text-muted">Tidak ada data siswa</td></tr>';
+                return;
+            }
+
+            try {
+                const daftarSiswa = JSON.parse(siswaTersimpan);
+                const tabelBody = document.getElementById('tabelSiswa');
+                tabelBody.innerHTML = '';
+
+                document.getElementById('jumlahSiswa').textContent = daftarSiswa.length;
+
+                daftarSiswa.forEach((siswa, index) => {
+                    const row = document.createElement('tr');
+                    const statusBadge = siswa.status === 'Aktif' 
+                        ? '<span class="badge-aktif">Aktif</span>' 
+                        : '<span class="badge-nonaktif">Nonaktif</span>';
+
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td><strong>${siswa.nama}</strong></td>
+                        <td>${siswa.nis}</td>
+                        <td>${siswa.email}</td>
+                        <td>
+                            <span class="password-cell" data-password="${siswa.password}">
+                                <i class="bi bi-eye-slash"></i> Klik untuk tampilkan
+                            </span>
+                        </td>
+                        <td>${siswa.jurusan}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="showDetailSiswa(${index})">
+                                <i class="bi bi-eye"></i> Detail
+                            </button>
+                        </td>
+                    `;
+
+                    tabelBody.appendChild(row);
+                });
+
+                // Setup toggle password
+                setupPasswordToggle();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Setup toggle password
+        function setupPasswordToggle() {
+            document.querySelectorAll('.password-cell').forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const password = this.getAttribute('data-password');
+                    if (this.textContent.includes('Klik')) {
+                        this.innerHTML = `<strong>${password}</strong> <button class="btn-copy ms-2" onclick="copyPassword(event, '${password}')"><i class="bi bi-files"></i></button>`;
+                    } else {
+                        this.innerHTML = '<i class="bi bi-eye-slash"></i> Klik untuk tampilkan';
+                    }
+                });
+            });
+        }
+
+        // Copy password
+        function copyPassword(event, password) {
+            event.stopPropagation();
+            navigator.clipboard.writeText(password).then(() => {
+                showCopyFeedback();
+            });
+        }
+
+        // Show detail siswa
+        function showDetailSiswa(index) {
+            const siswaTersimpan = localStorage.getItem('daftarSiswa');
+            const daftarSiswa = JSON.parse(siswaTersimpan);
+            const siswa = daftarSiswa[index];
+
+            document.getElementById('detailNama').textContent = siswa.nama;
+            document.getElementById('detailNis').textContent = siswa.nis;
+            document.getElementById('detailEmail').textContent = siswa.email;
+            document.getElementById('detailPassword').textContent = siswa.password;
+            document.getElementById('detailPassword').setAttribute('data-password', siswa.password);
+            document.getElementById('detailJurusan').textContent = siswa.jurusan;
+            document.getElementById('detailTahun').textContent = siswa.tahun;
+            document.getElementById('detailTelepon').textContent = siswa.telepon;
+            document.getElementById('detailAlamat').textContent = siswa.alamat || '-';
+
+            const statusBadge = siswa.status === 'Aktif' 
+                ? '<span class="badge-aktif">Aktif</span>' 
+                : '<span class="badge-nonaktif">Nonaktif</span>';
+            document.getElementById('detailStatus').innerHTML = statusBadge;
+
+            const modal = new bootstrap.Modal(document.getElementById('modalDetailSiswa'));
+            modal.show();
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const password = element.getAttribute('data-password') || element.textContent;
+            navigator.clipboard.writeText(password).then(() => {
+                showCopyFeedback();
+            });
+        }
+
+        // Show copy feedback
+        function showCopyFeedback() {
+            const feedback = document.getElementById('copyFeedback');
+            feedback.classList.add('show');
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 2000);
+        }
+
+        // Setup search dan filter
+        function setupSearchFilter() {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+
+            searchInput.addEventListener('keyup', filterTable);
+            statusFilter.addEventListener('change', filterTable);
+        }
+
+        // Filter table
+        function filterTable() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const siswaTersimpan = localStorage.getItem('daftarSiswa');
+            const daftarSiswa = JSON.parse(siswaTersimpan);
+            const tabelBody = document.getElementById('tabelSiswa');
+            tabelBody.innerHTML = '';
+
+            let no = 1;
+            daftarSiswa.forEach((siswa, index) => {
+                const nama = siswa.nama.toLowerCase();
+                const nis = siswa.nis.toLowerCase();
+                const email = siswa.email.toLowerCase();
+                const status = siswa.status;
+
+                const matchSearch = nama.includes(searchText) || nis.includes(searchText) || email.includes(searchText);
+                const matchStatus = statusFilter === '' || status === statusFilter;
+
+                if (matchSearch && matchStatus) {
+                    const row = document.createElement('tr');
+                    const statusBadge = status === 'Aktif' 
+                        ? '<span class="badge-aktif">Aktif</span>' 
+                        : '<span class="badge-nonaktif">Nonaktif</span>';
+
+                    row.innerHTML = `
+                        <td>${no++}</td>
+                        <td><strong>${siswa.nama}</strong></td>
+                        <td>${siswa.nis}</td>
+                        <td>${siswa.email}</td>
+                        <td>
+                            <span class="password-cell" data-password="${siswa.password}">
+                                <i class="bi bi-eye-slash"></i> Klik untuk tampilkan
+                            </span>
+                        </td>
+                        <td>${siswa.jurusan}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="showDetailSiswa(${index})">
+                                <i class="bi bi-eye"></i> Detail
+                            </button>
+                        </td>
+                    `;
+
+                    tabelBody.appendChild(row);
+                }
+            });
+
+            // Setup password toggle kembali
+            setupPasswordToggle();
+
+            if (tabelBody.children.length === 0) {
+                tabelBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Tidak ada data yang sesuai</td></tr>';
+            }
+        }
+
+        // Download data sebagai Excel
+        function downloadDataSiswa() {
+            const siswaTersimpan = localStorage.getItem('daftarSiswa');
+            const daftarSiswa = JSON.parse(siswaTersimpan);
+
+            let csv = 'No,Nama,NIS,Email,Password,Jurusan,Tahun,Telepon,Status,Alamat\n';
+
+            daftarSiswa.forEach((siswa, index) => {
+                csv += `${index + 1},"${siswa.nama}","${siswa.nis}","${siswa.email}","${siswa.password}","${siswa.jurusan}",${siswa.tahun},"${siswa.telepon}","${siswa.status}","${siswa.alamat}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'data_login_siswa.csv');
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+
+</html>
